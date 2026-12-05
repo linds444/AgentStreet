@@ -7,7 +7,7 @@ export const credentialsSchema = z.object({
   intent: z.enum(['signin', 'signup']),
 });
 export const confirmationSchema = z.object({
-  token: z.string().regex(/^[a-f0-9]{64}$/i),
+  token: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/),
   type: z.literal('email'),
 });
 export const profileSchema = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u);

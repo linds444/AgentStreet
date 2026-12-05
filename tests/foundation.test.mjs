@@ -25,8 +25,9 @@ test('credential, confirmation, and profile validation reject malformed input', 
   assert.equal(credentialsSchema.parse(input).email, 'user@example.com');
   assert.equal(credentialsSchema.safeParse({ ...input, password: 'é'.repeat(37) }).success, false);
   assert.equal(credentialsSchema.safeParse({ ...input, intent: null }).success, false);
-  assert.equal(confirmationSchema.safeParse({ token: 'a'.repeat(64), type: 'email' }).success, true);
+  assert.equal(confirmationSchema.safeParse({ token: 'a'.repeat(56), type: 'email' }).success, true);
   assert.equal(confirmationSchema.safeParse({ token: 'a'.repeat(64), type: 'recovery' }).success, false);
+  assert.equal(confirmationSchema.safeParse({ token: 'a/b?c', type: 'email' }).success, false);
   assert.equal(profileSchema.safeParse('one\ntwo').success, false);
   assert.equal(profileSchema.parse('  Agent Street  '), 'Agent Street');
 });
