@@ -36,7 +36,15 @@ Owner access is checked on each admin request, with an independent RLS check on 
 
 ## Hosting
 
-Use a Vercel Hobby preview for noncommercial development. For a commercial release, choose a host with an eligible free commercial plan and keep billing upgrades disabled. Cloudflare Workers documents its Next.js OpenNext adapter. Confirm Node.js compatibility and free Worker size and CPU limits before releasing.
+Use a Vercel Hobby preview for noncommercial development. For a commercial release, the repository includes an OpenNext adapter for Cloudflare Workers.
+
+```sh
+npm run cf:build
+npx wrangler deploy --dry-run
+npm run cf:preview
+```
+
+The Worker configuration uses static assets and a self-service binding. It requires no paid storage bindings. Set the Supabase variables as Worker runtime bindings. The OpenNext adapter currently marks Next.js Node.js Proxy support experimental. Verify session refresh and protected pages on the real Worker, and confirm free Worker size and CPU limits before release. With a Cloudflare account on Workers Free and the intended project's settings verified, publish the built Worker using `npm run cf:deploy`.
 
 Verify `/`, `/explorer`, `/status`, and `/api/health` after deployment. The health check reports whether the app and configured Auth endpoint respond. It does not assert email delivery or access to migrated tables. Check both account roles before treating a deployment as verified.
 

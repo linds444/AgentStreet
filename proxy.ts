@@ -8,6 +8,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const client = createServerClient(config.url, config.key, {
+    cookieOptions: { httpOnly: true, secure: config.origin.startsWith('https:') },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookies, headers) => {

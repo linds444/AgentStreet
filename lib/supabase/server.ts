@@ -8,6 +8,7 @@ export async function supabaseServer() {
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
+    cookieOptions: { httpOnly: true, secure: config.origin.startsWith('https:') },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (values) => {

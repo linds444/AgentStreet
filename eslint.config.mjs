@@ -3,5 +3,5 @@ import core from 'eslint-config-next/core-web-vitals';
 import typescript from 'eslint-config-next/typescript';
 
 export default defineConfig([...core, ...typescript, globalIgnores([
-  '.next/**', '.open-next/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**',
+  '.next/**', '.open-next/**', '.wrangler/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**',
 ])]);
