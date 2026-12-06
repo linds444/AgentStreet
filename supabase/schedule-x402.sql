@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists http with schema extensions;
 
 do $$
 declare
@@ -25,13 +25,15 @@ end;
 $$;
 
 select cron.schedule('agentstreet-x402-ingest', '*/15 * * * *', $job$
-  select net.http_post(
-    url := (select decrypted_secret from vault.decrypted_secrets where name='x402_ingest_url'),
-    headers := jsonb_build_object('Content-Type','application/json','x-agentstreet-ingest',
-      (select decrypted_secret from vault.decrypted_secrets where name='x402_ingest_token')),
-    body := '{}'::jsonb,
-    timeout_milliseconds := 60000
-  );
+  set local http.curlopt_timeout_msec = '60000';
+  select (extensions.http((
+    'POST',
+    (select decrypted_secret from vault.decrypted_secrets where name='x402_ingest_url'),
+    array[extensions.http_header('x-agentstreet-ingest',
+      (select decrypted_secret from vault.decrypted_secrets where name='x402_ingest_token'))],
+    'application/json',
+    '{}'
+  )::extensions.http_request)).status;
 $job$);
 
 select cron.schedule('agentstreet-x402-retention', '47 3 * * *', $job$
