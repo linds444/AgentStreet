@@ -61,7 +61,7 @@ before(async () => {
       as $$ select (auth.jwt()->>'sub')::uuid $$;
     insert into auth.users values ('${owner}');
   `);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261205233924_foundation.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261206000026_foundation.sql', import.meta.url), 'utf8'));
   await db.exec(`
     insert into auth.users values ('${member}');
     insert into public.platform_owners (user_id) values ('${owner}');
