@@ -5,6 +5,8 @@ import { readConfig } from '@/lib/env';
 export async function proxy(request: NextRequest) {
   const config = readConfig();
   if (config.state !== 'ready') return NextResponse.next();
+  const hasAuthCookie = request.cookies.getAll().some(({ name }) => name.startsWith('sb-') && name.includes('-auth-token'));
+  if (!hasAuthCookie && request.nextUrl.pathname.startsWith('/marketplace')) return NextResponse.next();
   let response = NextResponse.next({ request });
 
   const client = createServerClient(config.url, config.key, {
@@ -19,11 +21,11 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  if (request.cookies.getAll().some(({ name }) => name.startsWith('sb-') && name.includes('-auth-token'))) {
+  if (hasAuthCookie) {
     await client.auth.getClaims();
   }
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
 
-export const config = { matcher: ['/auth', '/auth/confirm', '/dashboard', '/admin'] };
+export const config = { matcher: ['/auth', '/auth/confirm', '/dashboard', '/admin', '/marketplace/:path*'] };

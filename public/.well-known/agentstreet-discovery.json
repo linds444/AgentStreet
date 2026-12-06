@@ -1,0 +1,9 @@
+{
+  "name": "AgentStreet API discovery",
+  "version": "1.0",
+  "search": "/api/v1/discovery",
+  "listing": "/api/v1/discovery/{slug}",
+  "documentation": "/docs#api-discovery",
+  "openapi": "/openapi-discovery.json",
+  "paymentRequired": false
+}

@@ -198,3 +198,30 @@ a { text-decoration: none; }
   .coverage-panel > a { margin-left:48px; }
   .coverage-panel > div { flex:1 0 70%; }
 }
+
+.market-navigation,.listing-detail-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:14px; }
+.market-filters { padding:14px; margin-bottom:14px; }
+.market-search { display:flex; align-items:flex-end; gap:8px; margin-bottom:13px; }
+.market-search label { width:min(100%,425px); }
+.market-filters label,.market-submit label { display:grid; gap:5px; color:var(--muted); font-size:12px; }
+.market-filters input,.market-filters select,.market-submit select { width:100%; min-height:37px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; color:var(--text); background:var(--background); }
+.market-selects { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.market-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px; }
+.listing-card { display:flex; height:100%; flex-direction:column; gap:8px; padding:14px; overflow-wrap:anywhere; }
+.listing-card h2 { font-size:17px; line-height:1.25; font-weight:650; margin:5px 0 0; }
+.listing-labels { display:flex; gap:6px; flex-wrap:wrap; }
+.listing-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 6px; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:11px; }
+.listing-badge.protocol,.listing-badge.verified { color:var(--accent); background:var(--accent-bg); }
+.listing-provider,.listing-summary,.market-note { color:var(--muted); font-size:12px; }
+.listing-provider,.listing-summary { margin:0; line-height:1.4; }
+.listing-summary { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.listing-bottom { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:10px; color:var(--accent); font-size:12px; }
+.listing-bottom svg { flex:none; }
+.market-note { margin:0 0 12px; }
+.market-pagination { display:flex; justify-content:flex-end; gap:8px; margin:13px 0 0; }
+.listing-detail-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+.listing-endpoint,.listing-data { overflow-wrap:anywhere; }
+.listing-schema { max-height:320px; overflow:auto; padding:10px; border-radius:5px; background:var(--background); color:var(--muted); font:12px var(--mono); }
+.listing-data { list-style:none; margin-top:10px; padding:0; }
+.listing-data li { padding:7px 0; border-top:1px solid var(--line); }
+.bookmark-card { display:grid; grid-template-rows:1fr auto; gap:6px; }

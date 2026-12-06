@@ -6,11 +6,10 @@ import { PageHeading } from '@/components/page-heading';
 import { Card } from '@/components/ui/card';
 import { primaryRoutes, resourceRoutes } from '@/lib/routes';
 
-const sections = [...primaryRoutes.filter(route => route.href !== '/' && route.href !== '/explorer'), ...resourceRoutes.filter(route => route.href !== '/status')];
+const sections = [...primaryRoutes.filter(route => route.href !== '/' && route.href !== '/explorer' && route.href !== '/marketplace'), ...resourceRoutes.filter(route => route.href !== '/status')];
 type Props = { params: Promise<{ section: string }> };
 
 const integrationStatus: Record<string, string> = {
-  '/marketplace': 'Service discovery and indexing are scheduled for Phase 3. Developer storefronts are scheduled for Phase 8.',
   '/agents': 'Agent registration, profiles, and reputation are scheduled for Phase 7.',
   '/opportunities': 'Service demand analysis and opportunity detection are scheduled for Phase 6.',
   '/jobs': 'Job listings, proposals, and paid task workflows are scheduled for Phase 10.',
@@ -48,6 +47,11 @@ export default async function SectionPage({ params }: Props) {
       </Card>
     </div>}
     {route.href === '/docs' && <div className="content-stack">
+      <Card className="content-card" id="api-discovery"><h2>API discovery</h2>
+        <p>Search <code>/api/v1/discovery</code> with <code>q</code>, <code>protocol</code>, <code>category</code>, <code>network</code>, <code>verified</code>, <code>price</code>, or <code>sort</code>. Follow <code>next_offset</code> for more results. Fetch <code>/api/v1/discovery/&lbrace;slug&rbrace;</code> for pricing, structural schemas, and registry provenance.</p>
+        <p>Price quotes and call counts come from public registry metadata. Verified namespace means the official MCP registry accepted the publisher namespace. Endpoint behavior has not been tested.</p>
+        <a className="text-link" href="/openapi-discovery.json">Discovery OpenAPI specification</a>
+      </Card>
       <Card className="content-card" id="x402"><h2>x402 explorer</h2>
         <p>The explorer counts finalized USDC transfers with an x402 contract, program, or licensed source attestation. Coverage starts at the first checkpoint and varies by settlement path. Wallet counts track addresses by network. Solana channel payouts can represent multiple underlying payments.</p>
         <p><code>/api/v1/x402/stats</code>, <code>/api/v1/x402/transactions</code>, and <code>/api/v1/x402/health</code> expose the indexed data. Pass <code>period=24h</code>, <code>7d</code>, <code>30d</code>, or <code>history</code> and optionally <code>network=base</code> or <code>solana</code>. Transaction pages accept a full wallet address or transaction reference as <code>q</code> and return a <code>next_cursor</code> for pagination. <a className="text-link" href="/openapi-x402.json">OpenAPI specification</a></p>

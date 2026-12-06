@@ -1,0 +1,35 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "AgentStreet API Discovery", "version": "1.0.0", "description": "Read-only public search. Prices and calls are registry-reported metadata. Namespace verification is not a runtime check." },
+  "paths": {
+    "/api/v1/discovery": {
+      "get": {
+        "summary": "Search public service listings",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": {"type":"string","maxLength":80} },
+          { "name": "protocol", "in": "query", "schema": {"enum":["x402","mcp","openapi","http"]} },
+          { "name": "category", "in": "query", "schema": {"type":"string"} },
+          { "name": "network", "in": "query", "description":"CAIP-2 network identifier", "schema": {"type":"string"} },
+          { "name": "verified", "in": "query", "schema": {"type":"boolean"} },
+          { "name": "price", "in": "query", "schema": {"enum":["listed","unknown","usdc"]} },
+          { "name": "sort", "in": "query", "schema": {"enum":["recent","trending","price"],"default":"recent"} },
+          { "name": "provider", "in": "query", "schema": {"type":"string"} },
+          { "name": "offset", "in": "query", "schema": {"type":"integer","minimum":0,"maximum":2000,"default":0} },
+          { "name": "limit", "in": "query", "schema": {"type":"integer","minimum":1,"maximum":50,"default":18} }
+        ],
+        "responses": {
+          "200": { "description": "Items and a next_offset, which is null at the end of the index." },
+          "400": { "description": "Invalid filters." }, "429": {"description":"Rate limited."},
+          "503": { "description": "Discovery data is temporarily unavailable." }
+        }
+      }
+    },
+    "/api/v1/discovery/{slug}": {
+      "get": {
+        "summary": "Read one listing, its pricing, schema structure, observations and changes",
+        "parameters": [{ "name":"slug","in":"path","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{32}$"} }],
+        "responses": { "200":{"description":"Listing and registry history."}, "404":{"description":"Listing not found."}, "429":{"description":"Rate limited."}, "503":{"description":"Discovery data unavailable."} }
+      }
+    }
+  }
+}

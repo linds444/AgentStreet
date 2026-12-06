@@ -64,3 +64,20 @@ test('explorer exposes coverage, time filters, network search, and API validatio
   expect((await request.get('/api/v1/x402/stats')).status()).toBe(503);
   expect((await request.get('/openapi-x402.json')).status()).toBe(200);
 });
+
+test('marketplace search and protected marketplace actions handle an unconfigured environment', async ({page,request}) => {
+  await page.goto('/marketplace');
+  await expect(page.getByRole('heading',{name:'API Marketplace',level:1})).toBeVisible();
+  await expect(page.getByText('Discovery data unavailable')).toBeVisible();
+  await page.getByLabel('Search services').fill('research');
+  await page.getByLabel('Protocol').selectOption('x402');
+  await page.getByRole('button',{name:'Search',exact:true}).click();
+  await expect(page).toHaveURL(/q=research/);
+  await expect(page).toHaveURL(/protocol=x402/);
+  await page.getByRole('link',{name:'Bookmarks',exact:true}).click();
+  await expect(page).toHaveURL('/auth?notice=unavailable');
+  expect((await request.get('/api/v1/discovery?limit=100')).status()).toBe(400);
+  expect((await request.get('/api/v1/discovery')).status()).toBe(503);
+  expect((await request.get('/api/v1/discovery/invalid')).status()).toBe(404);
+  expect((await request.get('/.well-known/agentstreet-discovery.json')).status()).toBe(200);
+});

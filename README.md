@@ -82,3 +82,21 @@ Optional `X402_BASE_EVIDENCE_URL` and `X402_SOLANA_EVIDENCE_URL` must refer to a
 - [Coinbase Bazaar](https://docs.cdp.coinbase.com/x402/bazaar)
 - [Supabase scheduled functions](https://supabase.com/docs/guides/functions/schedule-functions)
 - [Machine-readable API](public/openapi-x402.json)
+
+## API discovery marketplace
+
+`/marketplace` indexes registry-reported services and exposes a public JSON search at `/api/v1/discovery`. Fetch `/api/v1/discovery/{slug}` for a listing and its provenance. Pass `q`, `protocol`, `category`, `network` (CAIP-2), `price`, `verified`, `provider`, `sort`, `limit`, and the returned `next_offset` as `offset`. The machine-readable entry point is `/.well-known/agentstreet-discovery.json`.
+
+- **Coinbase Bazaar** supplies x402 offers, supported networks, structural schemas and, where supplied, 30-day reported call counts. The bounded sync revisits the first 2,000 results. Trending uses registry-reported activity.
+- **Official MCP Registry** supplies active latest publisher entries and a namespace verification signal. Sync follows its cursor and uses the updated-since watermark after a sweep. Remote URLs and repository links are metadata. AgentStreet does not start MCP servers, fetch packages, or query tools.
+- **APIs.guru** supplies a pinned public OpenAPI description. Only operations on reviewed public paths are indexed. Local schema references are inspected within depth and field budgets. The document version may lag upstream and is not used as a runtime availability signal.
+
+Discovery fetches only three fixed HTTPS registry URLs. It rejects redirects, caps decoded response size, uses request deadlines, and accepts JSON responses. Listing endpoints, developer submissions and external schema references are never fetched. Schema defaults, examples, enumerated values and authentication definitions are excluded, and recognizable credential patterns are redacted from text. Pricing comparisons use only matching exact USDC offers, with the settlement network displayed. Other currencies use raw atomic units with the asset identified alongside them.
+
+Deploy `supabase/functions/discovery-sync` and configure `discovery_sync_url` and a random 32-byte hex `discovery_sync_token` in Vault, then apply `supabase/schedule-discovery.sql`. Registry reads run twice an hour. The first runs progressively populate the index. The owner queue in `/admin` reviews free submissions, and accounts can bookmark listings. Approving a submission publishes the supplied metadata as unverified; it does not probe the endpoint or charge a fee.
+
+- [Coinbase Bazaar documentation](https://docs.cdp.coinbase.com/x402/bazaar)
+- [Official MCP Registry](https://github.com/modelcontextprotocol/registry)
+- [APIs.guru directory and data license](https://github.com/APIs-guru/openapi-directory)
+- [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
+- [Discovery OpenAPI document](public/openapi-discovery.json)
