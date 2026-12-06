@@ -26,7 +26,7 @@ export function ExplorerControls({ filters, path = '/explorer', search = true }:
 export function ExplorerCoverage({ sources, report, filtered }: {sources:SourceHealth[]|null;report:Report|null;filtered?:boolean}) {
   const usable = sources?.filter(source=>source.coverage_from && source.covered_through);
   const selected = usable ?? [];
-  const stale = selected.some(source=>Date.parse(source.covered_through!) < (report ? Date.parse(report.as_of) : Date.now())-35*60*1000);
+  const stale = report && selected.some(source=>Date.parse(source.covered_through!) < Date.parse(report.as_of)-35*60*1000);
   const partial = !report || !selected.length || selected.some(source=>Date.parse(source.coverage_from!) > Date.parse(report.window_start)) ||
     (!filtered && new Set(selected.map(source=>source.network)).size < 2);
   return <Card className="coverage-panel">
