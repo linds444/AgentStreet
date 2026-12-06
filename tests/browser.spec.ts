@@ -47,3 +47,20 @@ test('phone layout has no horizontal overflow and mobile navigation works', asyn
   await expect(page).toHaveURL('/jobs');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('explorer exposes coverage, time filters, network search, and API validation', async ({ page, request }) => {
+  await page.goto('/explorer');
+  await expect(page.getByText('Coverage unavailable', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '7 days' }).click();
+  await expect(page).toHaveURL(/period=7d/);
+  await expect(page.getByRole('link', { name: '7 days' })).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('combobox', { name: 'Network' }).selectOption('solana');
+  await page.getByRole('textbox', { name: 'Transaction or wallet' }).fill('invalid');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Use a full' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ingestion health' }).click();
+  await expect(page.getByRole('heading', { name: 'Ingestion health' })).toBeVisible();
+  expect((await request.get('/api/v1/x402/transactions?limit=100')).status()).toBe(400);
+  expect((await request.get('/api/v1/x402/stats')).status()).toBe(503);
+  expect((await request.get('/openapi-x402.json')).status()).toBe(200);
+});

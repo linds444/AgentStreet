@@ -5,6 +5,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { primaryRoutes } from '@/lib/routes';
 
+export const dynamic = 'force-dynamic';
+
 export default function Home() {
   return <>
     <section className="hero">

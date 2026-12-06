@@ -54,3 +54,31 @@ Verify `/`, `/explorer`, `/status`, and `/api/health` after deployment. The heal
 - [Vercel Hobby](https://vercel.com/docs/plans/hobby)
 - [Cloudflare Next.js on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
 - [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+
+## x402 Economy Explorer
+
+The public explorer and read-only API cover a bounded subset of finalized USDC activity. The initial scan starts near the chain head. The 24-hour, 7-day, 30-day, and history options filter the data actually retained. Coverage starts and watermarks are published at `/explorer/health` and `/api/v1/x402/health`.
+
+| Evidence | What the index verifies |
+| --- | --- |
+| x402 contract (Base) | A finalized direct call to a published x402 Exact or Upto Permit2 proxy, its settlement event, and a single canonical Base USDC transfer in the same receipt. Ambiguous receipts and unrelated transfers are excluded. |
+| x402 program (Solana) | A finalized `Distribute` instruction from the published Payment Channels program, the canonical USDC mint, and its matching inner transfer from the channel token account to the payee token account. Payer comes from the program account list. Treasury fees, refunds and deposits are excluded. A payout can settle multiple vouchers. |
+| Source attestation + chain | An operator-approved licensed feed explicitly reporting x402 provenance. The index checks transaction reference, event index, USDC amount, payer, receiver and finality against the chain. Service/category/facilitator labels come from the attestation. |
+
+Exact Solana payments with ordinary SPL transfers and ERC-3009 Base transfers are excluded unless independently attested. Ordinary transfers, memo text, shared settlement wallets, and Bazaar listings alone do not establish x402 attribution. Transaction counts deduplicate chain transaction IDs, and settlement record counts can be larger. Wallet counts distinguish network and address. The transaction submitter is not used to infer a facilitator or agent identity.
+
+### Ingestion
+
+Deploy `supabase/functions/x402-ingest` to Supabase Edge Functions. It authenticates POST requests using a random 32-byte token encoded in hex, stored in Vault and compared by SHA-256 in a service-role-only RPC. Apply `supabase/schedule-x402.sql` after supplying `x402_ingest_url` and `x402_ingest_token` in Vault. The scheduled job runs every 15 minutes and a daily job retains 90 days of settlements. The scanner bounds batches, uses leases and atomic checkpoint writes, and never spends funds or submits a chain transaction.
+
+The default official public RPC endpoints are for development. Base and Solana both publish endpoint limitations, and Solana explicitly directs production users to a provider. For commercial operation, set `BASE_RPC_URL` and `SOLANA_RPC_URL` to provider endpoints covered for the intended use and hard-limit their free quotas. The project cannot infer redistribution permission from a provider's free plan. The prototype does not scrape or republish third-party explorer datasets.
+
+Optional `X402_BASE_EVIDENCE_URL` and `X402_SOLANA_EVIDENCE_URL` must refer to approved feeds. Register a corresponding `base-attested` or `solana-attested` source row in `agentstreet_private.x402_sources`. The endpoints accept `cursor` and `limit` and return `{items,cursor,has_more,coverage_from?,covered_through?}`. Items contain `tx_ref,event_index,payer,receiver,amount_atomic`, plus optional `service_id,service_name,category,facilitator`. Keep service IDs stable and namespace them to avoid collisions. Facilitator and service rankings remain unavailable until a feed provides verified links. Coinbase Bazaar can enrich an independently linked service, but its discovery response is not a settlement ledger.
+
+- [x402 protocol reference implementation](https://github.com/coinbase/x402)
+- [Base RPC endpoint and limits](https://docs.base.org/base-chain/network-information)
+- [Solana RPC and public endpoint limits](https://solana.com/docs/rpc)
+- [Circle USDC contract addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+- [Coinbase Bazaar](https://docs.cdp.coinbase.com/x402/bazaar)
+- [Supabase scheduled functions](https://supabase.com/docs/guides/functions/schedule-functions)
+- [Machine-readable API](public/openapi-x402.json)

@@ -1,0 +1,42 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "AgentStreet x402 Explorer", "version": "1.0.0", "description": "Read-only indexed settlement data. Atomic USDC amounts are decimal strings in millionths of a USDC. The source coverage and time bounds determine what the data represents." },
+  "paths": {
+    "/api/v1/x402/stats": {
+      "get": {
+        "summary": "Settlement metrics, series, rankings and source coverage",
+        "parameters": [
+          { "$ref": "#/components/parameters/Period" },
+          { "$ref": "#/components/parameters/Network" },
+          { "name": "wallet", "in": "query", "schema": { "type": "string" }, "description": "Full payer or receiver address." },
+          { "name": "service", "in": "query", "schema": { "type": "string" }, "description": "Attributed service identifier." }
+        ],
+        "responses": { "200": { "description": "Verified metrics, including totals, series, networks, services, categories, facilitators and sources." }, "400": { "description": "Invalid filters." }, "429": { "description": "Rate limit exceeded." }, "503": { "description": "Data unavailable." } }
+      }
+    },
+    "/api/v1/x402/transactions": {
+      "get": {
+        "summary": "Page through finalized settlements",
+        "parameters": [
+          { "$ref": "#/components/parameters/Period" },
+          { "$ref": "#/components/parameters/Network" },
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Exact transaction hash, signature, or wallet address." },
+          { "name": "service", "in": "query", "schema": { "type": "string" }, "description": "Attributed service identifier." },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" }, "description": "URL-encode next_cursor from the previous page." },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 15 } }
+        ],
+        "responses": { "200": { "description": "Items and next_cursor (null at the end)." }, "400": { "description": "Invalid filters." }, "429": { "description": "Rate limit exceeded." }, "503": { "description": "Data unavailable." } }
+      }
+    },
+    "/api/v1/x402/health": {
+      "get": {
+        "summary": "Read freshness and availability for indexed sources",
+        "responses": { "200": { "description": "Sources with state, coverage bounds, attempt and last success times." }, "429": { "description": "Rate limit exceeded." }, "503": { "description": "Data unavailable." } }
+      }
+    }
+  },
+  "components": { "parameters": {
+    "Period": { "name": "period", "in": "query", "schema": { "type": "string", "enum": ["24h","7d","30d","history"], "default": "24h" } },
+    "Network": { "name": "network", "in": "query", "schema": { "type": "string", "enum": ["base","solana"] } }
+  } }
+}
