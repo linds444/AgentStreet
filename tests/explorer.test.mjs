@@ -29,6 +29,8 @@ test('Base requires an x402 settlement event and excludes ordinary and ambiguous
   const event = {address:proxy,topics:['0x97088ec3606cfe8cc112180570d03fcde05f9b8e1bfef8e27784eaf5dd5691b6']};
   const receipt = { status:'0x1', to:proxy, from:payer, transactionHash:txRef, logs:[transfer,event] };
   assert.equal(baseSettlement(receipt,block)[0].amount_atomic,amount);
+  const upto = '0x4020a4f3b7b90cca423b9fabcc0ce57c6c240002';
+  assert.equal(baseSettlement({...receipt,to:upto,logs:[transfer,{...event,address:upto}]},block).length,1);
   assert.deepEqual(baseSettlement({...receipt,logs:[transfer]},block),[]);
   assert.deepEqual(baseSettlement({...receipt,logs:[transfer,transfer,event]},block),[]);
   assert.deepEqual(baseSettlement({...receipt,status:'0x0'},block),[]);

@@ -3,7 +3,7 @@ export const BASE_USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 export const SOLANA_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const CHANNEL_PROGRAM = 'CHNLxYvVA28MJP9PrFuDXccuoGXAx7jBacfLEkahyGsX';
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-const PROXIES = ['0x402085c248eea27d92e8b30b2c58ed07f9e20001', '0x4020a4f3b7b90cca423b9fabccc0ce57c6c240002'];
+const PROXIES = ['0x402085c248eea27d92e8b30b2c58ed07f9e20001', '0x4020a4f3b7b90cca423b9fabcc0ce57c6c240002'];
 const SETTLEMENT_TOPICS = [
   '0x97088ec3606cfe8cc112180570d03fcde05f9b8e1bfef8e27784eaf5dd5691b6',
   '0xde5b89d10fc800c459329c382fabfcad0be0ed7e5328e01fae04e507b09ef5d8',
@@ -106,16 +106,16 @@ export async function scanBase(call: Rpc, checkpoint: Checkpoint): Promise<Batch
   if (await call<string>('eth_chainId', []) !== '0x2105') throw new Error('Unexpected Base chain ID');
   const latest = await call<Block>('eth_getBlockByNumber', ['finalized', false]);
   const tip = Number(latest.number);
-  const from = Math.max(0, checkpoint.block ?? tip - 3000);
+  const from = Math.max(0, checkpoint.block ?? tip - 9000);
   if (from > tip) return { rows: [], checkpoint, from: null, through: time(Number(latest.timestamp)), backlog: false };
-  const to = Math.min(tip, from + 1499);
+  const to = Math.min(tip, from + 11999);
   const hex = (value: number) => '0x' + value.toString(16);
   const logs = await call<BaseLog[]>('eth_getLogs', [{
     fromBlock: hex(from), toBlock: hex(to), address: PROXIES, topics: [SETTLEMENT_TOPICS],
   }]);
   const candidates = logs.filter(log => Number(log.blockNumber) !== from || Number(log.logIndex) > (checkpoint.log ?? -1))
     .sort((a, b) => Number(a.blockNumber) - Number(b.blockNumber) || Number(a.logIndex) - Number(b.logIndex));
-  const slice = candidates.slice(0, 12);
+  const slice = candidates.slice(0, 60);
   const cache = new Map<string, Promise<Block>>();
   const block = (ref: string) => {
     const prior = cache.get(ref);
@@ -202,6 +202,7 @@ export async function scanSolana(call: Rpc, checkpoint: Checkpoint): Promise<Bat
   const genesis = await call<string>('getGenesisHash', []);
   if (!genesis.startsWith('5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp')) throw new Error('Unexpected Solana genesis hash');
   const limit = 16;
+  const finalizedSlot = await call<number>('getSlot', [{ commitment:'finalized' }]);
   const batch = await call<Signature[]>('getSignaturesForAddress', [CHANNEL_PROGRAM, {
     limit, commitment: 'finalized', until: checkpoint.head,
     before: checkpoint.before,
@@ -220,12 +221,13 @@ export async function scanSolana(call: Rpc, checkpoint: Checkpoint): Promise<Bat
   const nextHead = checkpoint.nextHead ?? newest?.signature;
   const nextHeadAt = checkpoint.nextHeadAt ?? (newest?.blockTime ? time(newest.blockTime) : undefined);
   const more = Boolean(checkpoint.head && oldest && batch.length === limit);
+  const finalizedAt = !more ? await call<number | null>('getBlockTime', [finalizedSlot]) : null;
   return {
     rows,
     checkpoint: more ? { head: checkpoint.head, before: oldest?.signature, nextHead, nextHeadAt } :
       { head: nextHead ?? checkpoint.head },
     from: !checkpoint.head && oldest?.blockTime ? time(oldest.blockTime) : null,
-    through: more ? null : nextHeadAt ?? null,
+    through: more ? null : finalizedAt ? time(finalizedAt) : nextHeadAt ?? null,
     backlog: more,
   };
 }

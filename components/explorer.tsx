@@ -26,11 +26,12 @@ export function ExplorerControls({ filters, path = '/explorer', search = true }:
 export function ExplorerCoverage({ sources, report, filtered }: {sources:SourceHealth[]|null;report:Report|null;filtered?:boolean}) {
   const usable = sources?.filter(source=>source.coverage_from && source.covered_through);
   const selected = usable ?? [];
+  const stale = selected.some(source=>Date.parse(source.covered_through!) < (report ? Date.parse(report.as_of) : Date.now())-35*60*1000);
   const partial = !report || !selected.length || selected.some(source=>Date.parse(source.coverage_from!) > Date.parse(report.window_start)) ||
     (!filtered && new Set(selected.map(source=>source.network)).size < 2);
   return <Card className="coverage-panel">
     <span className="empty-icon"><Clock size={18} /></span>
-    <div><strong>{!report || !selected.length ? 'Coverage unavailable' : partial ? 'Partial coverage' : 'Covered protocol sources'}</strong>
+    <div><strong>{!report || !selected.length ? 'Coverage unavailable' : stale ? 'Delayed source coverage' : partial ? 'Partial coverage' : 'Covered protocol sources'}</strong>
       <p>{!report || !selected.length ? 'Verified settlements appear when a source completes a scan.' :
         'Metrics cover the indexed settlement paths. Check source freshness and coverage before comparing networks or time windows.'}</p></div>
     <Link className="text-link" href="/explorer/health">Ingestion health <ArrowUpRight size={14} /></Link>
@@ -80,8 +81,8 @@ export function ExplorerAnalytics({ report, filters }: {report:Report|null;filte
       <Ranking title="Top attributed services" empty="No service attribution is verified for these settlements." list={(report?.services??[]).map(s=>({
         label:s.name,value:usdc(s.volume_atomic)+' USDC',href:'/explorer/service/'+s.service_id,detail:`${s.payments} settlement records`,
       }))} />
-      <Ranking title="Trending categories" empty="No attributed service categories in this window." list={(report?.categories??[]).map(c=>({
-        label:c.category,value:String(c.payments),detail:`${c.previous_payments} in the preceding equal window`,
+      <Ranking title="Trending categories" empty="No attributed service categories in this window." list={(report?.categories??[]).toSorted((a,b)=>(b.payments-b.previous_payments)-(a.payments-a.previous_payments)).map(c=>({
+        label:c.category,value:String(c.payments),detail:`${c.previous_payments} indexed in the preceding window`,
       }))} />
       <Ranking title="Facilitator activity" empty="No independently attributed facilitators in this window." list={(report?.facilitators??[]).map(f=>({
         label:f.facilitator,value:usdc(f.volume_atomic)+' USDC',detail:`${f.payments} settlement records`,

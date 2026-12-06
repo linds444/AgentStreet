@@ -14,8 +14,8 @@ async function database<T>(name: string, body: object): Promise<T> {
   return await response.json() as T;
 }
 
-const base = rpc(Deno.env.get('BASE_RPC_URL') ?? 'https://mainnet.base.org');
-const solana = rpc(Deno.env.get('SOLANA_RPC_URL') ?? 'https://api.mainnet-beta.solana.com');
+const base = rpc(Deno.env.get('BASE_RPC_URL') ?? 'https://base-rpc.publicnode.com');
+const solana = rpc(Deno.env.get('SOLANA_RPC_URL') ?? 'https://solana-rpc.publicnode.com');
 const sources: {name:string; read:(state:Checkpoint)=>Promise<Batch>}[] = [
   {name:'base-permit2',read:state=>scanBase(base,state)},
   {name:'solana-channels',read:state=>scanSolana(solana,state)},
