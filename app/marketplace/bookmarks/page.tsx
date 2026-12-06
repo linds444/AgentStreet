@@ -8,6 +8,7 @@ import { requireAccount } from '@/lib/session';
 import { toggleBookmark } from '../actions';
 
 export const metadata={title:'Service bookmarks',robots:{index:false}};
+export const dynamic="force-dynamic";
 export default async function Bookmarks() {
   const {client,user}=await requireAccount();
   const {data,error}=await client.from('discovery_bookmarks').select('slug, discovery_listings('+listingFields+')')

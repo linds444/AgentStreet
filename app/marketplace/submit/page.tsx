@@ -7,6 +7,7 @@ import { protocols,protocolLabels } from '@/lib/discovery/params';
 import { submitListing } from '../actions';
 
 export const metadata={title:'Submit a service',robots:{index:false}};
+export const dynamic="force-dynamic";
 export default async function SubmitPage({searchParams}:{searchParams:Promise<{notice?:string}>}) {
   const {client,user}=await requireAccount();
   const [{data}, {notice}]=await Promise.all([

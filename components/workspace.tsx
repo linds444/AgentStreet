@@ -42,7 +42,8 @@ export function Workspace({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState('');
   const pathname = usePathname();
   const title = searchableRoutes.find(route => route.href === pathname)?.title ??
-    (pathname === '/admin' ? 'Administration' : 'Account');
+    (pathname.startsWith('/marketplace/') ? 'API Marketplace' : pathname.startsWith('/explorer/') ? 'Economy Explorer' :
+      pathname === '/admin' ? 'Administration' : 'Account');
   const term = query.trim().toLowerCase();
   const results = searchableRoutes.filter(route => `${route.title} ${route.description}`.toLowerCase().includes(term));
 

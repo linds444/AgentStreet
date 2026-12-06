@@ -18,13 +18,16 @@ export function Verification({value}:{value:Listing['verification']}) {
 }
 
 export function ListingCard({listing,sort}:{listing:Listing;sort?:Filters['sort']}) {
-  const price=listing.pricing.find(offer=>offer.scheme==='exact' && offer.unit==='USDC')??listing.pricing[0];
+  const exact=listing.pricing.filter(offer=>offer.scheme==='exact' && offer.unit==='USDC');
+  const lowest=exact.reduce<Price|undefined>((current,offer)=>
+    !current || BigInt(offer.amount)<BigInt(current.amount)?offer:current,undefined);
+  const price=lowest??listing.pricing[0];
   return <Link className="feature-link listing-link" href={'/marketplace/'+listing.slug}><Card className="listing-card">
     <div className="listing-labels"><span className="listing-badge protocol">{protocolLabels[listing.protocol]}</span><Verification value={listing.verification} /></div>
     <h2>{listing.title}</h2><p className="listing-provider">{listing.provider}</p>
     {listing.summary && <p className="listing-summary">{listing.summary}</p>}
     <div className="listing-bottom">
-      <span>{price?priceLabel(price):'Price unavailable'}</span><ArrowUpRight size={15} />
+      <span>{price?(exact.length>1?'From ':'')+priceLabel(price):'Price unavailable'}</span><ArrowUpRight size={15} />
     </div>
     {sort==='trending' && listing.reported_calls!==null && <p className="listing-provider">{listing.reported_calls.toLocaleString()} Bazaar-reported calls · 30 days</p>}
   </Card></Link>;
